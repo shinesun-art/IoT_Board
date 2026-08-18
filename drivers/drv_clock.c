@@ -51,7 +51,7 @@ void SystemClock_Config(void)
 
   if (HAL_RCC_ClockConfig(&RCC_ClkInitStruct, FLASH_LATENCY_4) != HAL_OK)
   {
-    
+    RT_ASSERT(0);
   }
 
     PeriphClkInit.PeriphClockSelection = RCC_PERIPHCLK_SDMMC1

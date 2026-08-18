@@ -50,7 +50,12 @@ int main(void)
     struct rt_wlan_scan_result *scan_result;
 
     /* 等待 500 ms 以便 wifi 完成初始化 */
-    rt_hw_wlan_wait_init_done(500);
+    result = rt_hw_wlan_wait_init_done(500);
+    if (result != RT_EOK)
+    {
+        LOG_E("wait wlan init done timeout!");
+        return -RT_ERROR;
+    }
 
     /* 扫描热点 */
     LOG_D("start to scan ap ...");
@@ -72,20 +77,41 @@ int main(void)
 
     /* 热点连接 */
     LOG_D("start to connect ap ...");
-    rt_sem_init(&net_ready, "net_ready", 0, RT_IPC_FLAG_FIFO);
+    result = rt_sem_init(&net_ready, "net_ready", 0, RT_IPC_FLAG_FIFO);
+    if (result != RT_EOK)
+    {
+        LOG_E("init net ready semaphore failed!");
+        return -RT_ERROR;
+    }
 
     /* 注册 wlan ready 回调函数 */
-    rt_wlan_register_event_handler(RT_WLAN_EVT_READY, wlan_ready_handler, RT_NULL);
+    if (rt_wlan_register_event_handler(RT_WLAN_EVT_READY, wlan_ready_handler, RT_NULL) != RT_EOK)
+    {
+        LOG_E("register wlan ready event handler failed!");
+        rt_sem_detach(&net_ready);
+        return -RT_ERROR;
+    }
     /* 注册 wlan 断开回调函数 */
-    rt_wlan_register_event_handler(RT_WLAN_EVT_STA_DISCONNECTED, wlan_station_disconnect_handler, RT_NULL);
+    if (rt_wlan_register_event_handler(RT_WLAN_EVT_STA_DISCONNECTED, wlan_station_disconnect_handler, RT_NULL) != RT_EOK)
+    {
+        LOG_E("register wlan disconnected event handler failed!");
+        rt_sem_detach(&net_ready);
+        return -RT_ERROR;
+    }
     result = rt_wlan_connect(WLAN_SSID, WLAN_PASSWORD);
     if (result == RT_EOK)
     {
         rt_memset(&info, 0, sizeof(struct rt_wlan_info));
         /* 获取当前连接热点信息 */
-        rt_wlan_get_info(&info);
-        LOG_D("station information:");
-        print_wlan_information(&info);
+        if (rt_wlan_get_info(&info) == RT_EOK)
+        {
+            LOG_D("station information:");
+            print_wlan_information(&info);
+        }
+        else
+        {
+            LOG_E("get the station information failed!");
+        }
         /* 等待成功获取 IP */
         result = rt_sem_take(&net_ready, NET_READY_TIME_OUT);
         if (result == RT_EOK)
@@ -95,7 +121,7 @@ int main(void)
         }
         else
         {
-            LOG_D("wait ip got timeout!");
+            LOG_E("wait ip got timeout!");
         }
         /* 回收资源 */
         rt_wlan_unregister_event_handler(RT_WLAN_EVT_READY);
@@ -109,7 +135,10 @@ int main(void)
     rt_thread_mdelay(5000);
 
     LOG_D("ready to disconect from ap ...");
-    rt_wlan_disconnect();
+    if (rt_wlan_disconnect() != RT_EOK)
+    {
+        LOG_E("disconnect from the ap failed!");
+    }
 
     /* 自动连接 */
     LOG_D("start to autoconnect ...");

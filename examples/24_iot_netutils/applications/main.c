@@ -31,7 +31,10 @@ int main(void)
     /* 开启 wlan 自动连接 */
     rt_wlan_config_autoreconnect(RT_TRUE);
     /* 初始化文件系统 */
-    fs_init();
+    if (fs_init() != RT_EOK)
+    {
+        return -RT_ERROR;
+    }
 
     return 0;
 }
@@ -43,22 +46,20 @@ int fs_init()
     if (flash_dev == NULL)
     {
         LOG_E("Can't create a block device on '%s' partition.", FS_PARTITION_NAME);
-    }
-    else
-    {
-        LOG_D("Create a block device on the %s partition of flash successful.", FS_PARTITION_NAME);
+        return -RT_ERROR;
     }
 
+    LOG_D("Create a block device on the %s partition of flash successful.", FS_PARTITION_NAME);
+
     /* mount the file system from "filesystem" partition of spi flash. */
-    if (dfs_mount(FS_PARTITION_NAME, "/", "elm", 0, 0) == 0)
-    {
-        LOG_D("Filesystem initialized!");
-    }
-    else
+    if (dfs_mount(flash_dev->parent.name, "/", "elm", 0, 0) != 0)
     {
         LOG_E("Failed to initialize filesystem!");
         LOG_E("You should create a filesystem on the block device first!");
+        return -RT_ERROR;
     }
 
-    return 0;
+    LOG_D("Filesystem initialized!");
+
+    return RT_EOK;
 }

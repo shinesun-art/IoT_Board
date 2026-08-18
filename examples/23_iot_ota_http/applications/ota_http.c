@@ -120,7 +120,7 @@ static int http_ota_fw_download(const char* uri)
 
     LOG_I("Start erase flash (%s) partition!", dl_part->name);
 
-    if (fal_partition_erase(dl_part, 0, file_size) == 0)
+    if (fal_partition_erase(dl_part, 0, file_size) < 0)
     {
         LOG_E("Firmware download failed! Partition (%s) erase error!", dl_part->name);
         ret = -RT_ERROR;
@@ -195,14 +195,21 @@ __exit:
 
 void http_ota(uint8_t argc, char **argv)
 {
+    int ret;
+
     if (argc < 2)
     {
         rt_kprintf("using uri: " HTTP_OTA_URL "\n");
-        http_ota_fw_download(HTTP_OTA_URL);
+        ret = http_ota_fw_download(HTTP_OTA_URL);
     }
 	else
 	{
-        http_ota_fw_download(argv[1]);
+        ret = http_ota_fw_download(argv[1]);
+    }
+
+    if (ret != RT_EOK)
+    {
+        LOG_E("Firmware download failed (%d)!", ret);
     }
 }
 /**

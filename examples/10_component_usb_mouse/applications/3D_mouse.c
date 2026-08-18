@@ -580,11 +580,24 @@ static int application_usb_init(void)
     /* 初始化按键 */
     mouse_init_key();
 
-    RT_ASSERT(device != RT_NULL);
-    RT_ASSERT(icm_device != RT_NULL);
+    if (device == RT_NULL)
+    {
+        LOG_E("Can't find the hidd device!");
+        return -RT_ERROR;
+    }
+
+    if (icm_device == RT_NULL)
+    {
+        LOG_E("Initialize the icm20608 device failed!");
+        return -RT_ERROR;
+    }
 
     /*打开查找到的 hid 设备 */
-    rt_device_open(device, RT_DEVICE_FLAG_WRONLY);
+    if (rt_device_open(device, RT_DEVICE_FLAG_WRONLY) != RT_EOK)
+    {
+        LOG_E("Open the hidd device failed!");
+        return -RT_ERROR;
+    }
 
     /* 初始化 USB 线程*/
     rt_thread_init(&usb_thread,

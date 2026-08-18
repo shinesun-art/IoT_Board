@@ -28,11 +28,10 @@ int main(void)
     if (flash_dev == NULL)
     {
         LOG_E("Can't create a block device on '%s' partition.", FS_PARTITION_NAME);
+        return -RT_ERROR;
     }
-    else
-    {
-        LOG_D("Create a block device on the %s partition of flash successful.", FS_PARTITION_NAME);
-    }
+
+    LOG_D("Create a block device on the %s partition of flash successful.", FS_PARTITION_NAME);
 
     /* 挂载 spi flash 中名为 "filesystem" 的分区上的文件系统 */
     if (dfs_mount(flash_dev->parent.name, "/", "elm", 0, 0) == 0)

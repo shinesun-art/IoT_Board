@@ -36,9 +36,21 @@ int rt_hw_qspi_flash_with_sfud_init(void)
     }
     
     /* enter qspi mode */
-    rt_spi_send(spi_dev_w25q128, &w25x_write_enable, 1);
-    rt_spi_send_then_send(spi_dev_w25q128, &w25x_write_status_reg2 , 1, &w25x_reg2_qspi_mode , 1);
-    rt_spi_send(spi_dev_w25q128, &w25x_enter_qspi_mode, 1);
+    if (rt_spi_send(spi_dev_w25q128, &w25x_write_enable, 1) != 1)
+    {
+        rt_kprintf("qspi flash with sfud init failed! send write enable command error.\n");
+        return -RT_EIO;
+    }
+    if (rt_spi_send_then_send(spi_dev_w25q128, &w25x_write_status_reg2 , 1, &w25x_reg2_qspi_mode , 1) != RT_EOK)
+    {
+        rt_kprintf("qspi flash with sfud init failed! write status register 2 error.\n");
+        return -RT_EIO;
+    }
+    if (rt_spi_send(spi_dev_w25q128, &w25x_enter_qspi_mode, 1) != 1)
+    {
+        rt_kprintf("qspi flash with sfud init failed! enter qspi mode error.\n");
+        return -RT_EIO;
+    }
 
     /* wait for enter qspi mode */
     rt_thread_mdelay(10);
@@ -46,6 +58,7 @@ int rt_hw_qspi_flash_with_sfud_init(void)
     /* init w25q128 */
     if (RT_NULL == rt_sfud_flash_probe("w25q128", "qspi10"))
     {
+        rt_kprintf("qspi flash with sfud init failed! probe w25q128 error.\n");
         return -RT_ERROR;
     }
 

@@ -50,23 +50,36 @@ int main(void)
     int result = RT_EOK;
 
     /* 等待 WIFI 初始化完成 */
-    rt_hw_wlan_wait_init_done(500);
+    result = rt_hw_wlan_wait_init_done(500);
+    if (result != RT_EOK)
+    {
+        LOG_E("Wait wlan init done failed!");
+        return -RT_ERROR;
+    }
 
     /* 挂载文件系统 */
-    if (dfs_mount("sd0", "/", "elm", 0, 0) == 0)
-    {
-        LOG_I("Filesystem initialized!");
-    }
-    else
+    if (dfs_mount("sd0", "/", "elm", 0, 0) != 0)
     {
         LOG_E("Failed to initialize filesystem!");
+        return -RT_ERROR;
     }
+    LOG_I("Filesystem initialized!");
 
     /* 创建信号量 */
-    rt_sem_init(&net_ready, "net_ready", 0, RT_IPC_FLAG_FIFO);
+    result = rt_sem_init(&net_ready, "net_ready", 0, RT_IPC_FLAG_FIFO);
+    if (result != RT_EOK)
+    {
+        LOG_E("Init net ready semaphore failed!");
+        return -RT_ERROR;
+    }
 
     /* 注册 WIFI 连接成功回调函数 */
-    rt_wlan_register_event_handler(RT_WLAN_EVT_READY, wlan_ready_handler, RT_NULL);
+    result = rt_wlan_register_event_handler(RT_WLAN_EVT_READY, wlan_ready_handler, RT_NULL);
+    if (result != RT_EOK)
+    {
+        LOG_E("Register wlan ready event handler failed!");
+        return -RT_ERROR;
+    }
 
     /* 配置 WIFI 自动连接 */
     wlan_autoconnect_init();
@@ -175,10 +188,15 @@ static const char *get_file_name(struct webnet_session *session)
 
 static int upload_open(struct webnet_session *session)
 {
-    int fd;
+    int fd = -1;
     const char *file_name = RT_NULL;
 
     file_name = get_file_name(session);
+    if (file_name == RT_NULL)
+    {
+        return -1;
+    }
+
     LOG_I("Upload FileName: %s", file_name);
     LOG_I("Content-Type   : %s", webnet_upload_get_content_type(session));
 
@@ -206,12 +224,15 @@ static int upload_open(struct webnet_session *session)
         fd = open(file_path, O_WRONLY | O_CREAT, 0);
         if (fd < 0)
         {
+            LOG_E("open file (%s) failed!", file_path);
             webnet_session_close(session);
             rt_free(file_path);
 
             fd = -1;
             goto _exit;
         }
+
+        rt_free(file_path);
     }
 
     file_size = 0;
@@ -241,7 +262,11 @@ static int upload_write(struct webnet_session *session, const void *data, rt_siz
 
     LOG_D("write: length %d", length);
 
-    write(fd, data, length);
+    if (write(fd, data, length) != length)
+    {
+        LOG_E("write upload data to file failed!");
+        return 0;
+    }
     file_size += length;
 
     return length;

@@ -247,9 +247,18 @@ int hw_i2c_init(void)
     i2c2_bus.priv = (void *)&stm32_bit_ops;
     i2c2_bus_s.priv = (void *)&stm32_bit_ops_s;
 
-    rt_i2c_bit_add_bus(&i2c2_bus, I2CBUS_NAME);
-    rt_i2c_bit_add_bus(&i2c2_bus_s, I2CBUS_NAME_S);
-    
+    if (rt_i2c_bit_add_bus(&i2c2_bus, I2CBUS_NAME) != RT_EOK)
+    {
+        rt_kprintf("Failed to add i2c bus %s\n", I2CBUS_NAME);
+        return -RT_ERROR;
+    }
+
+    if (rt_i2c_bit_add_bus(&i2c2_bus_s, I2CBUS_NAME_S) != RT_EOK)
+    {
+        rt_kprintf("Failed to add i2c bus %s\n", I2CBUS_NAME_S);
+        return -RT_ERROR;
+    }
+
     return RT_EOK;
 }
 INIT_BOARD_EXPORT(hw_i2c_init);

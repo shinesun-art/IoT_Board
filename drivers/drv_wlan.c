@@ -149,13 +149,21 @@ static void wifi_init_thread_entry(void *parameter)
     rt_pin_irq_enable(PIN_WIFI_IRQ, PIN_IRQ_ENABLE);
 
     /* initialize low level wifi(ap6181) library */
-    wifi_hw_init();
+    if (wifi_hw_init() != RT_EOK)
+    {
+        LOG_E("Initialize wifi low level library fail!");
+        return;
+    }
 
     /* waiting for sdio bus stability */
     rt_thread_delay(WIFI_INIT_WAIT_TIME);
 
     /* set wifi work mode */
-    rt_wlan_set_mode(RT_WLAN_DEVICE_STA_NAME, RT_WLAN_STATION);
+    if (rt_wlan_set_mode(RT_WLAN_DEVICE_STA_NAME, RT_WLAN_STATION) != RT_EOK)
+    {
+        LOG_E("Set wifi(%s) mode to station fail!", RT_WLAN_DEVICE_STA_NAME);
+        return;
+    }
 
     init_flag = 1;
 }
@@ -182,7 +190,11 @@ int rt_hw_wlan_init(void)
     }
 #else
     wifi_init_thread_entry(RT_NULL);
-    init_flag = 1;
+    if (init_flag != 1)
+    {
+        LOG_E("Initialize wifi fail!");
+        return -RT_ERROR;
+    }
 #endif
 
     return RT_EOK;

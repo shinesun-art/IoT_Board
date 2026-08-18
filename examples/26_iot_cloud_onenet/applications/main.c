@@ -235,8 +235,14 @@ static void onenet_cmd_rsp_cb(uint8_t *recv_data, size_t recv_size, uint8_t **re
 
     /* 开发者必须使用 ONENET_MALLOC 为响应数据申请内存 */
     *resp_data = (uint8_t *)ONENET_MALLOC(strlen(res_buf) + 1);
+    if (*resp_data == RT_NULL)
+    {
+        LOG_E("No memory for the command response data!");
+        *resp_size = 0;
+        return;
+    }
 
-    strncpy((char *)resp_data, res_buf, strlen(res_buf));
+    strcpy((char *)*resp_data, res_buf);
 
     *resp_size = strlen(res_buf);
 }

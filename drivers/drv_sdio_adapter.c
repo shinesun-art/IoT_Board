@@ -183,8 +183,8 @@ int stm32f4xx_sdio_init(void)
     host = sdio_host_create(&sdio_des);
     if (host == RT_NULL)
     {
-        rt_kprintf("%s host create fail\n");
-        return -1;
+        rt_kprintf("sdio host create fail\n");
+        return -RT_ERROR;
     }
 
     return 0;
