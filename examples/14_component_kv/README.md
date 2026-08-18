@@ -50,7 +50,7 @@ EasyFlash 在使用前需要进项移植，不同的底层驱动，移植方法�
 
 1. 复制移植文件 ef_fal_port.c
 
-    从 /examples/14_component_kv/packages/EasyFlash-v3.2.1/ports 复制到 /examples/14_component_kv/ports/easyflash。
+    从 /examples/14_component_kv/packages/EasyFlash-v3.2.1/ports 复制到 /ports/easyflash（SDK 根目录，所有例程共用）。
 
 2. 修改 FAL_EF_PART_NAME 宏定义（存储环境变量的分区名）的值
 

@@ -533,14 +533,14 @@
             <File>
               <FileName>fal_flash_sfud_port.c</FileName>
               <FileType>1</FileType>
-              <FilePath>ports\fal\fal_flash_sfud_port.c</FilePath>
+              <FilePath>..\..\ports\fal\fal_flash_sfud_port.c</FilePath>
             </File>
           </Files>
           <Files>
             <File>
               <FileName>fal_flash_stm32l4_port.c</FileName>
               <FileType>1</FileType>
-              <FilePath>ports\fal\fal_flash_stm32l4_port.c</FilePath>
+              <FilePath>..\..\ports\fal\fal_flash_stm32l4_port.c</FilePath>
             </File>
           </Files>
           <GroupOption>

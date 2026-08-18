@@ -35,18 +35,18 @@ FAL (Flash Abstraction Layer) Flash 抽象层，是 RT-Thread 的一个软件包
 | 文件                               | 说明                                                               |
 | :--------------------------------- | :----------------------------------------------------------------- |
 | applications/main.c                | app 入口（fal 例程程序）                                           |
-| ports                              | fal 移植文件                                                       |
+| ports/fal                          | fal 配置文件目录（例程私有）                                       |
 | ports/fal/fal_cfg.h                | fal 配置文件（Flash 设备配置 和 分区表配置）                       |
-| ports/fal/fal_flash_sfud_port.c    | fal 操作片外 Nor Flash 的移植文件（将 Flash 读写擦接口注册到 fal） |
-| ports/fal/fal_flash_stm32l4_port.c | fal 操作片内 Flash 的移植文件（将 Flash 读写擦接口注册到 fal）     |
+| ../../ports/fal/fal_flash_sfud_port.c    | fal 操作片外 Nor Flash 的移植文件（所有例程共用，位于 SDK 根目录） |
+| ../../ports/fal/fal_flash_stm32l4_port.c | fal 操作片内 Flash 的移植文件（所有例程共用，位于 SDK 根目录）     |
 | packages/fal                       | fal 软件包（fal 源码实现）                                         |
 | packages/fal/inc/fal.h             | fal 软件包对外提供的操作接口                                       |
 
-从上表中可以看到，如果要使用 fal 软件包需要进行必要的移植工作，移植文件存放在 **ports** 目录下。本 stm32l4 平台已经完成相关的移植工作。
+从上表中可以看到，如果要使用 fal 软件包需要进行必要的移植工作，移植文件存放在 SDK 根目录的 **ports/fal** 目录下，所有例程共用；每个例程只保留自己的配置文件 **ports/fal/fal_cfg.h**。本 stm32l4 平台已经完成相关的移植工作。
 
 ### fal 配置说明
 
-fal 配置存放在 `/examples/13_component_fal/ports/fal_cfg.h` 文件中，主要包括 Flash 设备的配置、分区表的配置。
+fal 配置存放在 `/examples/13_component_fal/ports/fal/fal_cfg.h` 文件中，主要包括 Flash 设备的配置、分区表的配置。
 
 **Flash 设备配置**
 
@@ -66,12 +66,12 @@ extern const struct fal_flash_dev nor_flash0;
 }
 ```
 
-- **stm32l4_onchip_flash** 是 STM32L4 片内 Flash 设备，定义在 **/examples/13_component_fal/ports/fal_flash_stm32l4_port.c** 文件中，参考 **Flash 设备对接说明** 章节
-- **nor_flash0** 是外部扩展的 Nor FLASH 设备，定义在 **/examples/13_component_fal/ports/fal_flash_sfud_port.c** 文件中，参考 **Flash 设备对接说明** 章节
+- **stm32l4_onchip_flash** 是 STM32L4 片内 Flash 设备，定义在 **/ports/fal/fal_flash_stm32l4_port.c** 文件中，参考 **Flash 设备对接说明** 章节
+- **nor_flash0** 是外部扩展的 Nor FLASH 设备，定义在 **/ports/fal/fal_flash_sfud_port.c** 文件中，参考 **Flash 设备对接说明** 章节
 
 ### 分区表配置
 
-分区表存放在 `/examples/13_component_fal/ports/fal_cfg.h` 文件中，如下所示：
+分区表存放在 `/examples/13_component_fal/ports/fal/fal_cfg.h` 文件中，如下所示：
 
 ![分区表](../../docs/figures/13_component_fal/fal_part_table.png)
 
@@ -157,7 +157,7 @@ struct fal_flash_dev
 
 **片内 Flash 对接说明**
 
-片内 Flash 设备实例定义在 **/examples/13_component_fal/ports/fal_flash_stm32l4_port.c** 文件中，如下所示：
+片内 Flash 设备实例定义在 **/ports/fal/fal_flash_stm32l4_port.c** 文件中，如下所示：
 
 ```c
 const struct fal_flash_dev stm32l4_onchip_flash = { \
@@ -173,7 +173,7 @@ Flash 设备名称为 `onchip_flash`，设备容量为 512K，最小擦除单元
 
 **片外 Nor Flash 对接说明**
 
-片外 Nor Flash 设备实例定义在 **/examples/13_component_fal/ports/fal_flash_sfud_port.c** 文件中，使用了 RT-Thread 内置的 **SFUD 框架**。
+片外 Nor Flash 设备实例定义在 **/ports/fal/fal_flash_sfud_port.c** 文件中，使用了 RT-Thread 内置的 **SFUD 框架**。
 
     SFUD 是一款开源的串行 SPI Flash 通用驱动库，覆盖了市面上绝大多数串行 Flash 型号，无需软件开发就能驱动。
 

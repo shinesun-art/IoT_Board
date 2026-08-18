@@ -2146,10 +2146,10 @@
       <name>$PROJ_DIR$\packages\fal-v0.2.0\src\fal_rtt.c</name>
     </file>
     <file>
-      <name>$PROJ_DIR$\ports\fal\fal_flash_sfud_port.c</name>
+      <name>$PROJ_DIR$\..\..\ports\fal\fal_flash_sfud_port.c</name>
     </file>
     <file>
-      <name>$PROJ_DIR$\ports\fal\fal_flash_stm32l4_port.c</name>
+      <name>$PROJ_DIR$\..\..\ports\fal\fal_flash_stm32l4_port.c</name>
     </file>
   </group>
   <group>
