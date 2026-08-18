@@ -35,17 +35,44 @@
 
 void cld_port_get_device_sn(char *sn)
 {
-    rt_strncpy(sn, CLD_SN, rt_strlen(CLD_SN));
+    rt_size_t len = rt_strlen(CLD_SN);
+
+    RT_ASSERT(sn != RT_NULL);
+
+    if (len > CLD_SN_MAX_LEN)
+    {
+        len = CLD_SN_MAX_LEN;
+    }
+    rt_memcpy(sn, CLD_SN, len);
+    sn[len] = '\0';
 }
 
 void cld_port_get_product_id(char *id)
 {
-    rt_strncpy(id, CLD_PRODUCT_ID, rt_strlen(CLD_PRODUCT_ID));
+    rt_size_t len = rt_strlen(CLD_PRODUCT_ID);
+
+    RT_ASSERT(id != RT_NULL);
+
+    if (len > CLD_PRODUCT_ID_MAX_LEN)
+    {
+        len = CLD_PRODUCT_ID_MAX_LEN;
+    }
+    rt_memcpy(id, CLD_PRODUCT_ID, len);
+    id[len] = '\0';
 }
 
 void cld_port_get_product_key(char *key)
 {
-    rt_strncpy(key, CLD_PRODUCT_KEY, rt_strlen(CLD_PRODUCT_KEY));
+    rt_size_t len = rt_strlen(CLD_PRODUCT_KEY);
+
+    RT_ASSERT(key != RT_NULL);
+
+    if (len > CLD_PRODUCT_KEY_MAX_LEN)
+    {
+        len = CLD_PRODUCT_KEY_MAX_LEN;
+    }
+    rt_memcpy(key, CLD_PRODUCT_KEY, len);
+    key[len] = '\0';
 }
 
 void cld_port_ota_start(void)

@@ -92,8 +92,13 @@ void webnet_demo(void)
     webnet_cgi_register("hello", cgi_hello_handler);
     webnet_cgi_register("calc", cgi_calc_handler);
 	
-    /* 设置 AUTH 验证 */
-    webnet_auth_set("/admin", "admin:admin");
+    /* 设置 AUTH 验证，保护管理目录、CGI 接口以及文件上传接口，
+       密码在每次启动时随机生成并打印到串口 */
+    auth_passwd_generate(passwd, sizeof(passwd));
+    rt_snprintf(user_passwd, sizeof(user_passwd), "%s:%s", WEBNET_AUTH_USERNAME, passwd);
+    webnet_auth_set("/admin", user_passwd);
+    webnet_auth_set("/cgi-bin", user_passwd);
+    webnet_auth_set("/upload", user_passwd);
 
     /* 添加上传入口 */
     webnet_upload_add(&upload_entry_upload);
@@ -154,7 +159,9 @@ join ssid:aptest
 
 ### AUTH 基本认证例程
 
-在例程主页（ /index.html）AUTH Test   模块下点击 `基本认证功能测试：用户名及密码为 admin:admin` 按键，弹出基本认证对话框，输入用户名 **admin**，密码 **admin**。成功输入用户名和密码后，会进入根目录下 /admin 目录，如下图所示流程：
+在例程主页（ /index.html）AUTH Test 模块下点击 `基本认证功能测试` 按键，弹出基本认证对话框，输入用户名 **admin**，密码为设备启动时串口打印的随机密码（`WebNet auth: user 'admin', password '...'`）。成功输入用户名和密码后，会进入根目录下 /admin 目录，如下图所示流程：
+
+> 注意：HTTP 基本认证以明文传输凭据，例程中 /admin、/cgi-bin、/upload 均已开启认证；产品中请配合 TLS 使用或仅在受信网络中开放。
 
 ![auth](../../docs/figures/29_iot_web_server/auth.jpg)
 

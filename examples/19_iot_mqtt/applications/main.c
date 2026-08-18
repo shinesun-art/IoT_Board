@@ -36,8 +36,8 @@
  * ssl://[fe80::20c:29ff:fe9a:a07e]:1884
  */
 #define MQTT_URI "tcp://iot.eclipse.org:1883"
-#define MQTT_USERNAME "admin"
-#define MQTT_PASSWORD "admin"
+/* MQTT 用户名和密码请通过编译选项配置，例如
+ * -DMQTT_USERNAME=\"user\" -DMQTT_PASSWORD=\"secret\"，未配置时以匿名方式连接 */
 #define MQTT_SUBTOPIC "/mqtt/test/"
 #define MQTT_PUBTOPIC "/mqtt/test/"
 
@@ -60,7 +60,6 @@ int main(void)
 
 static void mqtt_sub_callback(MQTTClient *c, MessageData *msg_data)
 {
-    *((char *)msg_data->message->payload + msg_data->message->payloadlen) = '\0';
     LOG_D("Topic: %.*s receive a message: %.*s",
           msg_data->topicName->lenstring.len,
           msg_data->topicName->lenstring.data,
@@ -72,7 +71,6 @@ static void mqtt_sub_callback(MQTTClient *c, MessageData *msg_data)
 
 static void mqtt_sub_default_callback(MQTTClient *c, MessageData *msg_data)
 {
-    *((char *)msg_data->message->payload + msg_data->message->payloadlen) = '\0';
     LOG_D("mqtt sub default callback: %.*s %.*s",
           msg_data->topicName->lenstring.len,
           msg_data->topicName->lenstring.data,
@@ -123,8 +121,12 @@ static void mq_start(void)
         client.condata.clientID.cstring = cid;
         client.condata.keepAliveInterval = 60;
         client.condata.cleansession = 1;
+#ifdef MQTT_USERNAME
         client.condata.username.cstring = MQTT_USERNAME;
+#endif
+#ifdef MQTT_PASSWORD
         client.condata.password.cstring = MQTT_PASSWORD;
+#endif
 
         /* 配置 mqtt 参数 */
         client.condata.willFlag = 0;
