@@ -37,8 +37,16 @@ static char cld_product_key[CLD_PRODUCT_KEY_MAX_LEN + 1];
 
 void cld_port_get_device_sn(char *sn)
 {
+    rt_size_t len = rt_strlen(cld_sn);
+
     RT_ASSERT(sn != RT_NULL);
-    rt_strncpy(sn, cld_sn, rt_strlen(cld_sn));
+
+    if (len > CLD_SN_MAX_LEN)
+    {
+        len = CLD_SN_MAX_LEN;
+    }
+    rt_memcpy(sn, cld_sn, len);
+    sn[len] = '\0';
 }
 
 void cld_port_set_device_sn(char *sn)
@@ -49,8 +57,16 @@ void cld_port_set_device_sn(char *sn)
 
 void cld_port_get_product_id(char *id)
 {
+    rt_size_t len = rt_strlen(cld_product_id);
+
     RT_ASSERT(id != RT_NULL);
-    rt_strncpy(id, cld_product_id, rt_strlen(cld_product_id));
+
+    if (len > CLD_PRODUCT_ID_MAX_LEN)
+    {
+        len = CLD_PRODUCT_ID_MAX_LEN;
+    }
+    rt_memcpy(id, cld_product_id, len);
+    id[len] = '\0';
 }
 
 void cld_port_set_product_id(char *id)
@@ -61,8 +77,16 @@ void cld_port_set_product_id(char *id)
 
 void cld_port_get_product_key(char *key)
 {
+    rt_size_t len = rt_strlen(cld_product_key);
+
     RT_ASSERT(key != RT_NULL);
-    rt_strncpy(key, cld_product_key, rt_strlen(cld_product_key));
+
+    if (len > CLD_PRODUCT_KEY_MAX_LEN)
+    {
+        len = CLD_PRODUCT_KEY_MAX_LEN;
+    }
+    rt_memcpy(key, cld_product_key, len);
+    key[len] = '\0';
 }
 
 void cld_port_set_product_key(char *key)

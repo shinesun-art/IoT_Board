@@ -35,6 +35,11 @@ static const char *sd_upload = "/webnet";
 static const char *upload_dir = "upload";
 static int file_size = 0;
 
+/* HTTP basic authentication user name, the password is generated on every boot
+ * and printed on the console */
+#define WEBNET_AUTH_USERNAME    "admin"
+#define WEBNET_AUTH_PASSWD_LEN  12
+
 void webnet_demo(void);
 
 /**
@@ -120,8 +125,15 @@ static void cgi_calc_handler(struct webnet_session *session)
         a_value = webnet_request_get_query(request, "a");
         b_value = webnet_request_get_query(request, "b");
 
-        a = atoi(a_value);
-        b = atoi(b_value);
+        if (a_value != RT_NULL)
+        {
+            a = atoi(a_value);
+        }
+
+        if (b_value != RT_NULL)
+        {
+            b = atoi(b_value);
+        }
     }
 
     webnet_session_printf(session, body, a, b, a + b);
@@ -175,49 +187,45 @@ static const char *get_file_name(struct webnet_session *session)
 
 static int upload_open(struct webnet_session *session)
 {
-    int fd;
+    int fd = -1;
+    int path_size;
+    char *file_path;
     const char *file_name = RT_NULL;
 
     file_name = get_file_name(session);
+    if (file_name == RT_NULL || file_name[0] == '\0'
+            || strcmp(file_name, ".") == 0 || strcmp(file_name, "..") == 0)
+    {
+        return -1;
+    }
+
     LOG_I("Upload FileName: %s", file_name);
     LOG_I("Content-Type   : %s", webnet_upload_get_content_type(session));
 
-    if (webnet_upload_get_filename(session) != RT_NULL)
+    path_size = strlen(sd_upload) + strlen(upload_dir) + strlen(file_name) + 3;
+    file_path = (char *)rt_malloc(path_size);
+    if (file_path == RT_NULL)
     {
-        int path_size;
-        char *file_path;
-
-        path_size = strlen(sd_upload) + strlen(upload_dir)
-                    + strlen(file_name);
-
-        path_size += 4;
-        file_path = (char *)rt_malloc(path_size);
-
-        if (file_path == RT_NULL)
-        {
-            fd = -1;
-            goto _exit;
-        }
-
-        sprintf(file_path, "%s/%s/%s", sd_upload, upload_dir, file_name);
-
-        LOG_I("save to: %s\r", file_path);
-
-        fd = open(file_path, O_WRONLY | O_CREAT, 0);
-        if (fd < 0)
-        {
-            webnet_session_close(session);
-            rt_free(file_path);
-
-            fd = -1;
-            goto _exit;
-        }
+        return -1;
     }
 
+    rt_snprintf(file_path, path_size, "%s/%s/%s", sd_upload, upload_dir, file_name);
+
+    LOG_I("save to: %s\r", file_path);
+
+    fd = open(file_path, O_WRONLY | O_CREAT, 0644);
+    if (fd < 0)
+    {
+        webnet_session_close(session);
+        rt_free(file_path);
+
+        return -1;
+    }
+
+    rt_free(file_path);
     file_size = 0;
 
-_exit:
-    return (int)fd;
+    return fd;
 }
 
 static int upload_close(struct webnet_session *session)
@@ -275,14 +283,37 @@ static const struct webnet_module_upload_entry upload_entry_upload =
     upload_done
 };
 
+/* 生成随机密码，避免固定的默认密码 */
+static void auth_passwd_generate(char *passwd, int len)
+{
+    static const char passwd_chars[] = "abcdefghijklmnopqrstuvwxyz"
+                                       "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    int index;
+
+    srand(rt_tick_get());
+    for (index = 0; index < len - 1; index++)
+    {
+        passwd[index] = passwd_chars[rand() % (sizeof(passwd_chars) - 1)];
+    }
+    passwd[len - 1] = '\0';
+}
+
 void webnet_demo(void)
 {
+    char user_passwd[sizeof(WEBNET_AUTH_USERNAME) + 1 + WEBNET_AUTH_PASSWD_LEN];
+    char passwd[WEBNET_AUTH_PASSWD_LEN];
+
     /* 注册 CGI 处理函数 */
     webnet_cgi_register("hello", cgi_hello_handler);
     webnet_cgi_register("calc", cgi_calc_handler);
 
-    /* 设置 AUTH 验证 */
-    webnet_auth_set("/admin", "admin:admin");
+    /* 设置 AUTH 验证，保护管理目录、CGI 接口以及文件上传接口 */
+    auth_passwd_generate(passwd, sizeof(passwd));
+    rt_snprintf(user_passwd, sizeof(user_passwd), "%s:%s", WEBNET_AUTH_USERNAME, passwd);
+    webnet_auth_set("/admin", user_passwd);
+    webnet_auth_set("/cgi-bin", user_passwd);
+    webnet_auth_set("/upload", user_passwd);
+    LOG_I("WebNet auth: user '%s', password '%s'", WEBNET_AUTH_USERNAME, passwd);
 
     /* 添加上传入口 */
     webnet_upload_add(&upload_entry_upload);

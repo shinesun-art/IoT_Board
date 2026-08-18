@@ -52,11 +52,11 @@ ali-iotkit 例程位于 `/examples/27_iot_cloud_ali_iotkit` 目录下，重要�
 /* 使用阿里 LinkDevelop 平台 */
 #define PKG_USING_ALI_IOTKIT_IS_LINKDEVELOP
 /* 配置产品ID */
-#define PKG_USING_ALI_IOTKIT_PRODUCT_KEY "a1HETlEuvri"
+#define PKG_USING_ALI_IOTKIT_PRODUCT_KEY "your-product-key"
 /* 配置设备名字 */
-#define PKG_USING_ALI_IOTKIT_DEVICE_NAME "RGB-LED-DEV-1"
+#define PKG_USING_ALI_IOTKIT_DEVICE_NAME "your-device-name"
 /* 配置设备密钥 */
-#define PKG_USING_ALI_IOTKIT_DEVICE_SECRET "ZwQwQNXfXVeXF39km0fw6SirQgRIq8aO"
+#define PKG_USING_ALI_IOTKIT_DEVICE_SECRET "your-device-secret"
 ```
 
 **2. 注册 MQTT 事件回调**
@@ -333,8 +333,8 @@ ali_mqtt_main|645 :: iotkit-embedded sdk version: V2.10
 [inf] _real_confirm(92): certificate verification result: 0x200
 [inf] iotx_mc_connect(2035): mqtt connect success!
 ···
-[inf] iotx_mc_subscribe(1388): mqtt subscribe success,topic = /sys/a1HETlEuvri/RGB-LED-DEV-1/thing/service/property/set!
-[inf] iotx_mc_subscribe(1388): mqtt subscribe success,topic = /sys/a1HETlEuvri/RGB-LED-DEV-1/thing/event/property/post_reply!
+[inf] iotx_mc_subscribe(1388): mqtt subscribe success,topic = /sys/your-product-key/your-device-name/thing/service/property/set!
+[inf] iotx_mc_subscribe(1388): mqtt subscribe success,topic = /sys/your-product-key/your-device-name/thing/event/property/post_reply!
 [dbg] iotx_mc_cycle(1269): SUBACK
 event_handle|139 :: subscribe success, packet-id=191
 [dbg] iotx_mc_cycle(1269): SUBACK
@@ -409,8 +409,8 @@ _demo_message_arrive|188 :: ----
 
 ```
 msh />ali_mqtt_test stop
-[inf] iotx_mc_unsubscribe(1423): mqtt unsubscribe success,topic = /sys/a1HETlEuvri/RGB-LED-DEV-1/thing/event/property/post_reply!
-[inf] iotx_mc_unsubscribe(1423): mqtt unsubscribe success,topic = /sys/a1HETlEuvri/RGB-LED-DEV-1/thing/service/property/set!
+[inf] iotx_mc_unsubscribe(1423): mqtt unsubscribe success,topic = /sys/your-product-key/your-device-name/thing/event/property/post_reply!
+[inf] iotx_mc_unsubscribe(1423): mqtt unsubscribe success,topic = /sys/your-product-key/your-device-name/thing/service/property/set!
 event_handle|136 :: unsubscribe success, packet-id=0
 event_handle|136 :: unsubscribe success, packet-id=0
 [dbg] iotx_mc_disconnect(2121): rc = MQTTDisconnect() = 0

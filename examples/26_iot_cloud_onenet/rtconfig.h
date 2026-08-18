@@ -231,9 +231,9 @@
 #define PKG_USING_ONENET
 #define ONENET_USING_MQTT
 #define ONENET_USING_AUTO_REGISTER
-#define ONENET_REGISTRATION_CODE "17eu2xb5k1GtbdY5"
-#define ONENET_INFO_PROID "131494"
-#define ONENET_MASTER_APIKEY "U=wJJ=OEpZsZEHmdPrsKwH2hFYw="
+#define ONENET_REGISTRATION_CODE "your-registration-code"
+#define ONENET_INFO_PROID "your-product-id"
+#define ONENET_MASTER_APIKEY "your-master-apikey"
 #define PKG_USING_ONENET_V100
 
 /* security packages */

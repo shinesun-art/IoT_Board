@@ -36,6 +36,8 @@
 #define GET_RESP_BUFSZ            1024
 #define HTTP_OTA_DL_DELAY         (10 * RT_TICK_PER_SECOND)
 
+/* 注意：例程通过明文 HTTP 下载固件，且未校验固件来源与完整性。
+ * 产品中请使用 HTTPS（webclient + mbedtls）并对固件做签名/哈希校验后再写入 flash。 */
 #define HTTP_OTA_URL              "http://192.168.10.135:80/rtthread.rbl"
 
 static void print_progress(size_t cur_size, size_t total_size)

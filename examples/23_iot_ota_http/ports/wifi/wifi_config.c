@@ -40,7 +40,7 @@
 #if (EF_SW_VERSION_NUM < 0x40000)
 
 static char *str_base64_encode_len(const void *src, char *out, int input_length);
-static int   str_base64_decode(const char *data, int input_length, char *decoded_data);
+static int   str_base64_decode(const char *data, int input_length, char *decoded_data, int decoded_size);
 
 static const unsigned char base64_table[65] =
     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
@@ -112,7 +112,7 @@ static char *str_base64_encode_len(const void *src, char *out, int len)
 /*
  * return: length, 0 is error.
  */
-static int str_base64_decode(const char *data, int input_length, char *decoded_data)
+static int str_base64_decode(const char *data, int input_length, char *decoded_data, int decoded_size)
 {
     int out_len;
     int i, j;
@@ -123,6 +123,9 @@ static int str_base64_decode(const char *data, int input_length, char *decoded_d
 
     if (data[input_length - 1] == '=') out_len--;
     if (data[input_length - 2] == '=') out_len--;
+
+    /* the decoded data must fit into the output buffer */
+    if (out_len > decoded_size) return 0;
 
     for (i = 0, j = 0; i < input_length;)
     {
@@ -151,7 +154,10 @@ static int read_cfg(void *buff, int len)
     wlan_cfg_info = ef_get_env("wlan_cfg_info");
     if (wlan_cfg_info != RT_NULL)
     {
-        str_base64_decode(wlan_cfg_info, rt_strlen(wlan_cfg_info), buff);
+        if (str_base64_decode(wlan_cfg_info, rt_strlen(wlan_cfg_info), buff, len) == 0)
+        {
+            return 0;
+        }
         return len;
     }
     else
@@ -188,7 +194,7 @@ static int write_cfg(void *buff, int len)
     {
         return -RT_ENOMEM;
     }
-    rt_memset(base64_buf, 0, len);
+    rt_memset(base64_buf, 0, len * 4 / 3 + 4);
 
     /* interger to string */
     sprintf(wlan_cfg_len, "%d", len);
