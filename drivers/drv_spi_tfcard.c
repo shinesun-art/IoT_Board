@@ -17,9 +17,24 @@
 
 static int rt_hw_spi1_tfcard(void)
 {
+    rt_err_t result;
+
     __HAL_RCC_GPIOC_CLK_ENABLE();
-    rt_hw_spi_device_attach("spi1", "spi10", GPIOC, GPIO_PIN_3);
-    return msd_init("sd0", "spi10");
+
+    result = rt_hw_spi_device_attach("spi1", "spi10", GPIOC, GPIO_PIN_3);
+    if (result != RT_EOK)
+    {
+        rt_kprintf("tf card init failed! attach spi10 to spi1 error, %d\n", result);
+        return result;
+    }
+
+    result = msd_init("sd0", "spi10");
+    if (result != RT_EOK)
+    {
+        rt_kprintf("tf card init failed! init sd0 on spi10 error, %d\n", result);
+    }
+
+    return result;
 }
 INIT_COMPONENT_EXPORT(rt_hw_spi1_tfcard);
 

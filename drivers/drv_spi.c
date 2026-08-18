@@ -298,7 +298,7 @@ static const struct rt_spi_ops stm_spi_ops =
 
 static int rt_hw_spi_bus_init(void)
 {
-    rt_err_t result;
+    rt_err_t result = RT_EOK;
     for (int i = 0; i < sizeof(spi_config) / sizeof(spi_config[0]); i++)
     {
         spi_bus_obj[i].config = &spi_config[i];
@@ -306,7 +306,11 @@ static int rt_hw_spi_bus_init(void)
         spi_bus_obj[i].handle.Instance = spi_config[i].Instance;
 
         result = rt_spi_bus_register(&spi_bus_obj[i].spi_bus, spi_config[i].bus_name, &stm_spi_ops);
-        RT_ASSERT(result == RT_EOK);
+        if (result != RT_EOK)
+        {
+            LOG_E("%s bus register failed, %d", spi_config[i].bus_name, result);
+            return result;
+        }
 
         LOG_D("%s bus init done", spi_config[i].bus_name);
     }
@@ -337,19 +341,29 @@ rt_err_t rt_hw_spi_device_attach(const char *bus_name, const char *device_name, 
 
     /* attach the device to spi bus*/
     spi_device = (struct rt_spi_device *)rt_malloc(sizeof(struct rt_spi_device));
-    RT_ASSERT(spi_device != RT_NULL);
+    if (spi_device == RT_NULL)
+    {
+        LOG_E("no memory for %s spi device", device_name);
+        return -RT_ENOMEM;
+    }
     cs_pin = (struct stm32_hw_spi_cs *)rt_malloc(sizeof(struct stm32_hw_spi_cs));
-    RT_ASSERT(cs_pin != RT_NULL);
+    if (cs_pin == RT_NULL)
+    {
+        LOG_E("no memory for %s cs pin", device_name);
+        rt_free(spi_device);
+        return -RT_ENOMEM;
+    }
     cs_pin->GPIOx = cs_gpiox;
     cs_pin->GPIO_Pin = cs_gpio_pin;
     result = rt_spi_bus_attach_device(spi_device, device_name, bus_name, (void *)cs_pin);
 
     if (result != RT_EOK)
     {
-        LOG_E("%s attach to %s faild, %d\n", device_name, bus_name, result);
+        LOG_E("%s attach to %s failed, %d", device_name, bus_name, result);
+        rt_free(cs_pin);
+        rt_free(spi_device);
+        return result;
     }
-
-    RT_ASSERT(result == RT_EOK);
 
     LOG_D("%s attach to %s done", device_name, bus_name);
 
@@ -480,6 +494,7 @@ void HAL_SPI_MspDeInit(SPI_HandleTypeDef *spiHandle)
         */
         HAL_GPIO_DeInit(GPIOC, GPIO_PIN_3 /* | GPIO_PIN_4 */ | GPIO_PIN_5);
     }
+    else
 #endif
     {
         RT_ASSERT(0);

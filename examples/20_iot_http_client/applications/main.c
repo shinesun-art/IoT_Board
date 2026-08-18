@@ -42,27 +42,55 @@ int main(void)
     result = rt_sem_init(&net_ready, "net_ready", 0, RT_IPC_FLAG_FIFO);
     if (result != RT_EOK)
     {
+        LOG_E("Init net ready semaphore failed!");
         return -RT_ERROR;
     }
 
     /* 注册 wlan 连接网络成功的回调，wlan 连接网络成功后释放 'net_ready' 信号量 */
-    rt_wlan_register_event_handler(RT_WLAN_EVT_READY, wlan_ready_handler, RT_NULL);
+    result = rt_wlan_register_event_handler(RT_WLAN_EVT_READY, wlan_ready_handler, RT_NULL);
+    if (result != RT_EOK)
+    {
+        LOG_E("Register wlan ready event handler failed!");
+        rt_sem_detach(&net_ready);
+        return -RT_ERROR;
+    }
     /* 注册 wlan 网络断开连接的回调 */
-    rt_wlan_register_event_handler(RT_WLAN_EVT_STA_DISCONNECTED, wlan_station_disconnect_handler, RT_NULL);
+    result = rt_wlan_register_event_handler(RT_WLAN_EVT_STA_DISCONNECTED, wlan_station_disconnect_handler, RT_NULL);
+    if (result != RT_EOK)
+    {
+        LOG_E("Register wlan disconnected event handler failed!");
+        rt_sem_detach(&net_ready);
+        return -RT_ERROR;
+    }
 
     /* 等待 wlan 连接网络成功 */
     result = rt_sem_take(&net_ready, RT_WAITING_FOREVER);
     if (result != RT_EOK)
     {
         LOG_E("Wait net ready failed!");
-        rt_sem_delete(&net_ready);
+        rt_sem_detach(&net_ready);
         return -RT_ERROR;
     }
 
     /* HTTP GET 请求发送 */
-    webclient_get_data();
+    if (webclient_get_data() != RT_EOK)
+    {
+        LOG_E("Send HTTP GET request failed!");
+        rt_sem_detach(&net_ready);
+        return -RT_ERROR;
+    }
+
     /* HTTP POST 请求发送 */
-    webclient_post_data();
+    if (webclient_post_data() != RT_EOK)
+    {
+        LOG_E("Send HTTP POST request failed!");
+        rt_sem_detach(&net_ready);
+        return -RT_ERROR;
+    }
+
+    rt_sem_detach(&net_ready);
+
+    return RT_EOK;
 }
 
 /**

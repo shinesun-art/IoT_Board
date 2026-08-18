@@ -26,7 +26,7 @@
 /* 42-PE11 */
 #define QSPI10_CS    GET_PIN(E, 11)
 
-static void qspi_send_cmd(rt_uint32_t instruction, rt_uint32_t address, rt_uint32_t dummyCycles, rt_uint32_t instructionMode, rt_uint32_t addressMode, rt_uint32_t addressSize, rt_uint32_t dataMode, rt_uint32_t datasize);
+static rt_err_t qspi_send_cmd(rt_uint32_t instruction, rt_uint32_t address, rt_uint32_t dummyCycles, rt_uint32_t instructionMode, rt_uint32_t addressMode, rt_uint32_t addressSize, rt_uint32_t dataMode, rt_uint32_t datasize);
 
 struct stm32_hw_spi_cs
 {
@@ -45,10 +45,10 @@ struct rt_qspi_ops
     rt_uint32_t (*xfer)(struct rt_spi_device *device, struct rt_spi_message *message);
 };
 
-static int stm32_qspi_init(QUADSPI_TypeDef *qspix, struct rt_spi_configuration *cfg)
+static rt_err_t stm32_qspi_init(QUADSPI_TypeDef *qspix, struct rt_spi_configuration *cfg)
 {
     static rt_bool_t init_ok = RT_FALSE;
-    int result = RT_EOK;
+    HAL_StatusTypeDef status;
 
     if (init_ok)
     {
@@ -72,19 +72,17 @@ static int stm32_qspi_init(QUADSPI_TypeDef *qspix, struct rt_spi_configuration *
     /* QSPI MODE 0 */
     hqspi.QSPI_Handler.Init.ClockMode = QSPI_CLOCK_MODE_0;
 
-    result = HAL_QSPI_Init(&hqspi.QSPI_Handler);
-    if (result  == HAL_OK)
+    status = HAL_QSPI_Init(&hqspi.QSPI_Handler);
+    if (status != HAL_OK)
     {
-        LOG_D("qspi init succsee!");
-        init_ok = RT_TRUE;
-    }
-    else
-    {
-        LOG_E("qspi init failed (%d)!", result);
-        result = -RT_ERROR;
+        LOG_E("qspi init failed (%d)!", status);
+        return -RT_EIO;
     }
 
-    return result;
+    LOG_D("qspi init succsee!");
+    init_ok = RT_TRUE;
+
+    return RT_EOK;
 }
 
 static rt_uint32_t qspixfer(struct rt_spi_device *device, struct rt_spi_message *message)
@@ -109,7 +107,11 @@ static rt_uint32_t qspixfer(struct rt_spi_device *device, struct rt_spi_message 
     if (sndb)
     {
 
-        qspi_send_cmd(0, 0, 0, QSPI_INSTRUCTION_NONE, QSPI_ADDRESS_NONE, QSPI_ADDRESS_24_BITS, QSPI_DATA_1_LINE, length);
+        if (qspi_send_cmd(0, 0, 0, QSPI_INSTRUCTION_NONE, QSPI_ADDRESS_NONE, QSPI_ADDRESS_24_BITS, QSPI_DATA_1_LINE, length) != RT_EOK)
+        {
+            LOG_E("qspi send command failed!");
+            goto __exit;
+        }
 
         if (HAL_QSPI_Transmit(&hqspi.QSPI_Handler, (rt_uint8_t *)sndb, 5000) == HAL_OK) //·¢ËÍÊý¾Ý
         {
@@ -124,7 +126,11 @@ static rt_uint32_t qspixfer(struct rt_spi_device *device, struct rt_spi_message 
     }
     else if (rcvb)/* recv data */
     {
-        qspi_send_cmd(0, 0 , 0, QSPI_INSTRUCTION_NONE, QSPI_ADDRESS_NONE, QSPI_ADDRESS_24_BITS, QSPI_DATA_1_LINE, length);
+        if (qspi_send_cmd(0, 0 , 0, QSPI_INSTRUCTION_NONE, QSPI_ADDRESS_NONE, QSPI_ADDRESS_24_BITS, QSPI_DATA_1_LINE, length) != RT_EOK)
+        {
+            LOG_E("qspi send command failed!");
+            goto __exit;
+        }
 
         if (HAL_QSPI_Receive(&hqspi.QSPI_Handler, rcvb, 5000) == HAL_OK)
         {
@@ -196,16 +202,35 @@ int stm32_qspi_register_bus(QUADSPI_TypeDef *qspix, const char *name)
  */
 rt_err_t stm32_qspi_bus_attach_device(rt_uint32_t pin, const char *bus_name, const char *device_name)
 {
+    rt_err_t result;
+
     struct rt_spi_device *spi_device = (struct rt_spi_device *)rt_malloc(sizeof(struct rt_spi_device));
-    RT_ASSERT(spi_device != RT_NULL);
+    if (spi_device == RT_NULL)
+    {
+        LOG_E("no memory for %s qspi device", device_name);
+        return -RT_ENOMEM;
+    }
     struct stm32_hw_spi_cs *cs_pin = (struct stm32_hw_spi_cs *)rt_malloc(sizeof(struct stm32_hw_spi_cs));
-    RT_ASSERT(cs_pin != RT_NULL);
+    if (cs_pin == RT_NULL)
+    {
+        LOG_E("no memory for %s cs pin", device_name);
+        rt_free(spi_device);
+        return -RT_ENOMEM;
+    }
     
     cs_pin->pin = pin;
     rt_pin_mode(pin, PIN_MODE_OUTPUT);
     rt_pin_write(pin, 1);
     
-    return rt_spi_bus_attach_device(spi_device, device_name, bus_name, (void *)cs_pin);
+    result = rt_spi_bus_attach_device(spi_device, device_name, bus_name, (void *)cs_pin);
+    if (result != RT_EOK)
+    {
+        LOG_E("%s attach to %s failed, %d", device_name, bus_name, result);
+        rt_free(cs_pin);
+        rt_free(spi_device);
+    }
+
+    return result;
 }
 
 int stm32_hw_qspi_init(void)
@@ -215,6 +240,7 @@ int stm32_hw_qspi_init(void)
     result = stm32_qspi_register_bus(QUADSPI, "qspi1");
     if (result != RT_EOK)
     {
+        LOG_E("qspi1 bus register failed, %d", result);
         return result;
     }
 
@@ -277,9 +303,9 @@ void HAL_QSPI_MspDeInit(QSPI_HandleTypeDef *hqspi)
  * @param   addressSize     address Size
  * @param   dataMode        data Mode
  *
- * @return  void
+ * @return  RT_EOK on success, -RT_EIO when the command can not be sent
  */
-static void qspi_send_cmd(rt_uint32_t instruction, rt_uint32_t address, rt_uint32_t dummycycles, rt_uint32_t instructionmode, rt_uint32_t addressmode, rt_uint32_t addresssize, rt_uint32_t datamode, rt_uint32_t datasize)
+static rt_err_t qspi_send_cmd(rt_uint32_t instruction, rt_uint32_t address, rt_uint32_t dummycycles, rt_uint32_t instructionmode, rt_uint32_t addressmode, rt_uint32_t addresssize, rt_uint32_t datamode, rt_uint32_t datasize)
 {
     QSPI_CommandTypeDef Cmdhandler;
 
@@ -295,6 +321,12 @@ static void qspi_send_cmd(rt_uint32_t instruction, rt_uint32_t address, rt_uint3
     Cmdhandler.DdrMode = QSPI_DDR_MODE_DISABLE;      
     Cmdhandler.DdrHoldHalfCycle = QSPI_DDR_HHC_ANALOG_DELAY;
     Cmdhandler.NbData = datasize;
-    HAL_QSPI_Command(&hqspi.QSPI_Handler, &Cmdhandler, 5000);
+
+    if (HAL_QSPI_Command(&hqspi.QSPI_Handler, &Cmdhandler, 5000) != HAL_OK)
+    {
+        return -RT_EIO;
+    }
+
+    return RT_EOK;
 }
 #endif /*BSP_USING_QSPI*/

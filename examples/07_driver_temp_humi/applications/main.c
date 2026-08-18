@@ -33,8 +33,8 @@ int main(void)
     dev = aht10_init(i2c_bus_name);
     if (dev == RT_NULL)
     {
-        LOG_E(" The sensor initializes failure");
-        return 0;
+        LOG_E("The sensor (on %s) initializes failure", i2c_bus_name);
+        return -RT_ERROR;
     }
 
     while (count++ < 100)

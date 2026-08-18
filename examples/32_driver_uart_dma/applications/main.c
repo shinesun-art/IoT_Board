@@ -47,16 +47,31 @@ int main(void)
     serial = rt_device_find(UART_NAME);
     if (!serial)
     {
-        LOG_E("find uart device failed!\n");
+        LOG_E("find %s device failed!", UART_NAME);
+        return -RT_ERROR;
     }
-    else
+
+    /* 以 DMA 接收及轮询发送方式打开串口设备 */
+    if (rt_device_open(serial, RT_DEVICE_FLAG_DMA_RX) != RT_EOK)
     {
-        /* 以 DMA 接收及轮询发送方式打开串口设备 */
-        rt_device_open(serial, RT_DEVICE_FLAG_DMA_RX);
-        /* 设置接收回调函数 */
-        rt_device_set_rx_indicate(serial, uart_input);
-        /* 发送字符串 */
-        rt_device_write(serial, 0, str, (sizeof(str) - 1));
+        LOG_E("open %s device failed!", UART_NAME);
+        return -RT_ERROR;
+    }
+
+    /* 设置接收回调函数 */
+    if (rt_device_set_rx_indicate(serial, uart_input) != RT_EOK)
+    {
+        LOG_E("set %s device rx indicate failed!", UART_NAME);
+        rt_device_close(serial);
+        return -RT_ERROR;
+    }
+
+    /* 发送字符串 */
+    if (rt_device_write(serial, 0, str, (sizeof(str) - 1)) != (sizeof(str) - 1))
+    {
+        LOG_E("write data to %s device failed!", UART_NAME);
+        rt_device_close(serial);
+        return -RT_ERROR;
     }
 
     return 0;

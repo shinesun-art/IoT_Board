@@ -271,13 +271,19 @@ static rt_err_t _init(rt_device_t device)
     pcd->Init.vbus_sensing_enable = DISABLE;
       
     /* Initialize LL Driver */
-    HAL_PCD_Init(pcd);
+    if (HAL_PCD_Init(pcd) != HAL_OK)
+    {
+        return -RT_EIO;
+    }
     HAL_PCDEx_SetRxFiFo(pcd, 0x80);
     HAL_PCDEx_SetTxFiFo(pcd, 0, 0x40);
     HAL_PCDEx_SetTxFiFo(pcd, 1, 0x40);
     HAL_PCDEx_SetTxFiFo(pcd, 2, 0x40);
     HAL_PCDEx_SetTxFiFo(pcd, 3, 0x40);
-    HAL_PCD_Start(pcd);
+    if (HAL_PCD_Start(pcd) != HAL_OK)
+    {
+        return -RT_EIO;
+    }
     return RT_EOK;
 }
 
@@ -322,7 +328,7 @@ static rt_err_t stm32l4_DMA_Init(void)
 
     if (HAL_DMA_Init(&hdma_memtomem_dma1_channel1) != HAL_OK)
     {
-        return RT_ERROR;
+        return -RT_ERROR;
     }
     return RT_EOK;
 }
@@ -341,6 +347,8 @@ const static struct rt_device_ops _stm_udc_ops =
 
 int stm32l4_usbd_register(void)
 {
+    rt_err_t result;
+
     rt_memset((void *)&_stm_udc, 0, sizeof(struct udcd));
     _stm_udc.parent.type = RT_Device_Class_USBDevice;
 #ifdef RT_USING_DEVICE_OPS
@@ -353,11 +361,27 @@ int stm32l4_usbd_register(void)
     /* Register endpoint infomation */
     _stm_udc.ep_pool = _ep_pool;
     _stm_udc.ep0.id = &_ep_pool[0];
-    rt_device_register((rt_device_t)&_stm_udc, "usbd", 0);
 
-    stm32l4_DMA_Init();
+    result = rt_device_register((rt_device_t)&_stm_udc, "usbd", 0);
+    if (result != RT_EOK)
+    {
+        rt_kprintf("usbd device register failed, %d\n", result);
+        return result;
+    }
 
-    rt_usb_device_init();
+    result = stm32l4_DMA_Init();
+    if (result != RT_EOK)
+    {
+        rt_kprintf("usbd dma init failed, %d\n", result);
+        return result;
+    }
+
+    result = rt_usb_device_init();
+    if (result != RT_EOK)
+    {
+        rt_kprintf("usb device init failed, %d\n", result);
+        return result;
+    }
 
     return RT_EOK;
 }
