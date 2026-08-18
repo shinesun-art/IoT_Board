@@ -352,7 +352,7 @@
           <state>$PROJ_DIR$\..\..\rt-thread\components\dfs\filesystems\elmfat</state>
           <state>$PROJ_DIR$\..\..\rt-thread\components\net\sal_socket\include\dfs_net\sys_select</state>
           <state>$PROJ_DIR$\..\..\rt-thread\components\drivers\include</state>
-          <state>$PROJ_DIR$\ports\easyflash</state>
+          <state>$PROJ_DIR$\..\..\ports\easyflash</state>
           <state>$PROJ_DIR$\..\..\rt-thread\components\net\lwip-2.0.2\src</state>
           <state>$PROJ_DIR$\..\..\rt-thread\include</state>
           <state>$PROJ_DIR$\..\..\libraries\CMSIS\Device\ST\STM32L4xx\Include</state>
@@ -382,7 +382,7 @@
           <state>$PROJ_DIR$\..\..\rt-thread\libcpu\arm\common</state>
           <state>$PROJ_DIR$\..\..\rt-thread\components\net\lwip-2.0.2\src\include\netif</state>
           <state>$PROJ_DIR$\packages\EasyFlash-v3.2.1\inc</state>
-          <state>$PROJ_DIR$\ports\wifi</state>
+          <state>$PROJ_DIR$\..\..\ports\wifi</state>
         </option>
         <option>
           <name>CCStdIncCheck</name>
@@ -1411,7 +1411,7 @@
           <state>$PROJ_DIR$\..\..\rt-thread\components\dfs\filesystems\elmfat</state>
           <state>$PROJ_DIR$\..\..\rt-thread\components\net\sal_socket\include\dfs_net\sys_select</state>
           <state>$PROJ_DIR$\..\..\rt-thread\components\drivers\include</state>
-          <state>$PROJ_DIR$\ports\easyflash</state>
+          <state>$PROJ_DIR$\..\..\ports\easyflash</state>
           <state>$PROJ_DIR$\..\..\rt-thread\components\net\lwip-2.0.2\src</state>
           <state>$PROJ_DIR$\..\..\rt-thread\include</state>
           <state>$PROJ_DIR$\..\..\libraries\CMSIS\Device\ST\STM32L4xx\Include</state>
@@ -1441,7 +1441,7 @@
           <state>$PROJ_DIR$\..\..\rt-thread\libcpu\arm\common</state>
           <state>$PROJ_DIR$\..\..\rt-thread\components\net\lwip-2.0.2\src\include\netif</state>
           <state>$PROJ_DIR$\packages\EasyFlash-v3.2.1\inc</state>
-          <state>$PROJ_DIR$\ports\wifi</state>
+          <state>$PROJ_DIR$\..\..\ports\wifi</state>
         </option>
         <option>
           <name>CCStdIncCheck</name>
@@ -2199,7 +2199,7 @@
       <name>$PROJ_DIR$\packages\EasyFlash-v3.2.1\src\ef_utils.c</name>
     </file>
     <file>
-      <name>$PROJ_DIR$\ports\easyflash\ef_fal_port.c</name>
+      <name>$PROJ_DIR$\..\..\ports\easyflash\ef_fal_port.c</name>
     </file>
   </group>
   <group>
@@ -2217,10 +2217,10 @@
       <name>$PROJ_DIR$\packages\fal-v0.2.0\src\fal_rtt.c</name>
     </file>
     <file>
-      <name>$PROJ_DIR$\ports\fal\fal_flash_sfud_port.c</name>
+      <name>$PROJ_DIR$\..\..\ports\fal\fal_flash_sfud_port.c</name>
     </file>
     <file>
-      <name>$PROJ_DIR$\ports\fal\fal_flash_stm32l4_port.c</name>
+      <name>$PROJ_DIR$\..\..\ports\fal\fal_flash_stm32l4_port.c</name>
     </file>
   </group>
   <group>
@@ -2265,7 +2265,7 @@
   <group>
     <name>wifi</name>
     <file>
-      <name>$PROJ_DIR$\ports\wifi\wifi_config.c</name>
+      <name>$PROJ_DIR$\..\..\ports\wifi\wifi_config.c</name>
     </file>
   </group>
   <group>

@@ -1,20 +1,9 @@
 
 from building import *
-import rtconfig
 
-cwd     = GetCurrentDir()
+cwd = GetCurrentDir()
 
-src = []
-
-src     += Glob('*.c')
-CPPPATH = [cwd]
-LOCAL_CCFLAGS = ''
-
-if rtconfig.CROSS_TOOL == 'gcc':
-    LOCAL_CCFLAGS += ' -std=c99'
-elif rtconfig.CROSS_TOOL == 'keil':
-    LOCAL_CCFLAGS += ' --c99'
-
-group = DefineGroup('fal', src, depend = ['PKG_USING_FAL'], CPPPATH = CPPPATH, LOCAL_CCFLAGS = LOCAL_CCFLAGS)
+# only the partition table is private, the fal porting files are shared, see 'ports/fal'
+group = DefineGroup('fal_cfg', [], depend = ['PKG_USING_FAL'], CPPPATH = [cwd])
 
 Return('group')

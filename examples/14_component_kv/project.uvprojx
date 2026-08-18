@@ -333,7 +333,7 @@
               <MiscControls />
               <Define>USE_HAL_DRIVER, STM32L475xx, RT_USING_ARM_LIBC</Define>
               <Undefine />
-              <IncludePath>.;..\..\rt-thread\include;.;applications;packages\EasyFlash-v3.2.1\inc;ports\easyflash;packages\fal-v0.2.0\inc;ports\fal;..\..\rt-thread\libcpu\arm\common;..\..\rt-thread\libcpu\arm\cortex-m4;..\..\rt-thread\components\drivers\include;..\..\rt-thread\components\drivers\include;..\..\rt-thread\components\drivers\spi;..\..\rt-thread\components\drivers\include;..\..\rt-thread\components\drivers\spi\sfud\inc;..\..\rt-thread\components\drivers\include;..\..\rt-thread\components\finsh;..\..\rt-thread\components\libc\compilers\armlibc;..\..\rt-thread\components\libc\compilers\common;..\..\libraries\CMSIS\Device\ST\STM32L4xx\Include;..\..\libraries\CMSIS\Include;..\..\libraries\STM32L4xx_HAL_Driver\inc;..\..\drivers</IncludePath>
+              <IncludePath>.;..\..\rt-thread\include;.;applications;packages\EasyFlash-v3.2.1\inc;..\..\ports\easyflash;packages\fal-v0.2.0\inc;ports\fal;..\..\rt-thread\libcpu\arm\common;..\..\rt-thread\libcpu\arm\cortex-m4;..\..\rt-thread\components\drivers\include;..\..\rt-thread\components\drivers\include;..\..\rt-thread\components\drivers\spi;..\..\rt-thread\components\drivers\include;..\..\rt-thread\components\drivers\spi\sfud\inc;..\..\rt-thread\components\drivers\include;..\..\rt-thread\components\finsh;..\..\rt-thread\components\libc\compilers\armlibc;..\..\rt-thread\components\libc\compilers\common;..\..\libraries\CMSIS\Device\ST\STM32L4xx\Include;..\..\libraries\CMSIS\Include;..\..\libraries\STM32L4xx_HAL_Driver\inc;..\..\drivers</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -554,7 +554,7 @@
             <File>
               <FileName>ef_fal_port.c</FileName>
               <FileType>1</FileType>
-              <FilePath>ports\easyflash\ef_fal_port.c</FilePath>
+              <FilePath>..\..\ports\easyflash\ef_fal_port.c</FilePath>
             </File>
           </Files>
         </Group>
@@ -592,14 +592,14 @@
             <File>
               <FileName>fal_flash_sfud_port.c</FileName>
               <FileType>1</FileType>
-              <FilePath>ports\fal\fal_flash_sfud_port.c</FilePath>
+              <FilePath>..\..\ports\fal\fal_flash_sfud_port.c</FilePath>
             </File>
           </Files>
           <Files>
             <File>
               <FileName>fal_flash_stm32l4_port.c</FileName>
               <FileType>1</FileType>
-              <FilePath>ports\fal\fal_flash_stm32l4_port.c</FilePath>
+              <FilePath>..\..\ports\fal\fal_flash_stm32l4_port.c</FilePath>
             </File>
           </Files>
           <GroupOption>

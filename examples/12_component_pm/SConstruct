@@ -41,10 +41,11 @@ bsp_vdir = 'build'
 if os.path.exists(SDK_ROOT + '/libraries'):
     libraries_path_prefix = SDK_ROOT
 else:
-# include libraries and drivers
+# include libraries, drivers and ports
     libraries_path_prefix = os.path.dirname(os.path.dirname(SDK_ROOT))
     objs.extend(SConscript(libraries_path_prefix + '/libraries/SConscript', variant_dir = bsp_vdir + '/libraries', duplicate = 0))
     objs.extend(SConscript(libraries_path_prefix + '/drivers/SConscript', variant_dir = bsp_vdir + '/drivers', duplicate = 0))
+    objs.extend(SConscript(libraries_path_prefix + '/ports/SConscript', variant_dir = bsp_vdir + '/ports', duplicate = 0))
 
 # make a building
 DoBuilding(TARGET, objs)

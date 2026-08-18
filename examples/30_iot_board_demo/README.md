@@ -43,9 +43,10 @@ iot_board_demo 综合例程位于 `/examples/30_iot_board_demo` 目录下，重�
 | packages/stm32_sdio-v1.0.0 | STM32 平台 SDIO 控制器驱动软件包 |
 | **ports**                  | 移植文件 |
 | ports/cloudsdk             | RT-Thread Cloud 云平台相关的软件移植 |
-| ports/easyflash            | EasyFlash 软件包相关软件的移植 |
-| ports/fal                  | fal 软件包必要的软件移植 |
-| ports/wifi                 | wifi 功能组件必要的软件移植 |
+| ports/fal                  | fal 软件包的分区表配置文件 |
+| ../../ports/easyflash      | EasyFlash 软件包相关软件的移植（所有例程共用） |
+| ../../ports/fal            | fal 软件包必要的软件移植（所有例程共用） |
+| ../../ports/wifi           | wifi 功能组件必要的软件移植（所有例程共用） |
 | **modules**                | IoT Board 综合例程核心的软件模块 |
 | modules/event              | 综合例程事件分发处理模块 |
 | modules/infrared           | 综合例程红外自发自收处理模块 |

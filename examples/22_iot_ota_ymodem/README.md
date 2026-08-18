@@ -142,7 +142,7 @@ OTA 升级流程如下图所示：
 | applications/ymodem_update.c | ymodem 应用，实现了 OTA 固件下载业务 |
 | bin                       | bootloader 程序 |
 | bin/all.bin          | 需要烧录到 0x08000000 地址 |
-| ports/fal   | Flash 抽象层软件包（fal）的移植文件 |
+| ports/fal   | Flash 抽象层软件包（fal）的分区表配置文件（移植文件位于 SDK 根目录 ports/fal） |
 | packages/fal              | fal 软件包 |
 
 Ymodem 固件升级流程如下所示：

@@ -17,7 +17,7 @@
 | 文件                          | 说明                                                      |
 | :---------------------------  | :-------------------------------------------------------- |
 | applications/main.c           | app 入口（wifi manager 例程程序）                         |
-| ports/wifi                    | Wlan 配置信息储存的移植文件(将已连接AP 信息存储至 Flash)  |
+| ../../ports/wifi              | Wlan 配置信息储存的移植文件(将已连接AP 信息存储至 Flash)  |
 | ../../drivers/drv_wlan.c      | 初始化 Wlan 驱动，提供读写 WiFi 模组固件的接口            |
 | ../../libraries/wifi          | WiFi 模组库文件                                           |
 
@@ -110,7 +110,7 @@ RT-Thread Wlan Manager 提供极简的接口进行 WiFi 联网操作，仅需要
     rt_wlan_config_autoreconnect(RT_TRUE);
 ```
 
-自动连接功能需要用户实现参数信息存取的接口，本例中采用KV的方式进行存储，实现代码位于``/examples/16_iot_wifi_manager/ports/wifi/wifi_config.c``。  
+自动连接功能需要用户实现参数信息存取的接口，本例中采用KV的方式进行存储，实现代码位于``/ports/wifi/wifi_config.c``。  
 
 ```
 static int read_cfg(void *buff, int len);

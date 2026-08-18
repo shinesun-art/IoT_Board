@@ -474,7 +474,7 @@
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
-      <PathWithFileName>ports\easyflash\ef_fal_port.c</PathWithFileName>
+      <PathWithFileName>..\..\ports\easyflash\ef_fal_port.c</PathWithFileName>
       <FilenameWithoutPath>ef_fal_port.c</FilenameWithoutPath>
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>
@@ -542,7 +542,7 @@
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
-      <PathWithFileName>ports\fal\fal_flash_sfud_port.c</PathWithFileName>
+      <PathWithFileName>..\..\ports\fal\fal_flash_sfud_port.c</PathWithFileName>
       <FilenameWithoutPath>fal_flash_sfud_port.c</FilenameWithoutPath>
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>
@@ -554,7 +554,7 @@
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
-      <PathWithFileName>ports\fal\fal_flash_stm32l4_port.c</PathWithFileName>
+      <PathWithFileName>..\..\ports\fal\fal_flash_stm32l4_port.c</PathWithFileName>
       <FilenameWithoutPath>fal_flash_stm32l4_port.c</FilenameWithoutPath>
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>
@@ -2970,7 +2970,7 @@
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
-      <PathWithFileName>ports\wifi\wifi_config.c</PathWithFileName>
+      <PathWithFileName>..\..\ports\wifi\wifi_config.c</PathWithFileName>
       <FilenameWithoutPath>wifi_config.c</FilenameWithoutPath>
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>
